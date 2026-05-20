@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard — FROSTY PROTEIN</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0D0B1A;
+  --bg2: #13102A;
+  --bg3: #1A1635;
+  --card: #1E1B38;
+  --card2: #252046;
+  --border: rgba(255,255,255,0.06);
+  --purple: #7B6EF6;
+  --purple2: #A99DF8;
+  --purple3: #4A3FA0;
+  --teal: #2DD4A0;
+  --teal2: #1A9E78;
+  --amber: #F5A623;
+  --red: #F06A6A;
+  --blue: #5BA4F5;
+  --white: #FFFFFF;
+  --muted: rgba(255,255,255,0.45);
+  --muted2: rgba(255,255,255,0.22);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--bg);
+  color:#fff;
+  min-height:100vh;
+  padding:32px 24px 56px;
+}
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+}
+.glow-purple {
+  position:fixed;width:500px;height:500px;
+  background:radial-gradient(circle, rgba(123,110,246,0.12) 0%, transparent 70%);
+  top:-100px;right:-100px;pointer-events:none;z-index:0;
+}
+.glow-teal {
+  position:fixed;width:400px;height:400px;
+  background:radial-gradient(circle, rgba(45,212,160,0.08) 0%, transparent 70%);
+  bottom:0;left:-80px;pointer-events:none;z-index:0;
+}
+.wrap { position:relative;z-index:1;max-width:1100px;margin:0 auto; }
+.header {
+  display:flex;align-items:flex-start;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;margin-bottom:36px;
+}
+.logo-pill {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(123,110,246,0.15);border:1px solid rgba(123,110,246,0.3);
+  border-radius:99px;padding:5px 14px 5px 8px;
+  font-size:11px;color:var(--purple2);font-weight:600;letter-spacing:.5px;margin-bottom:10px;
+}
+.logo-dot {
+  width:22px;height:22px;background:var(--purple);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.main-title {
+  font-family:'Bebas Neue',sans-serif;font-size:52px;
+  letter-spacing:2px;line-height:1;color:#fff;margin-bottom:6px;
+}
+.main-title span { color:var(--purple); }
+.sub-title { font-size:13px;color:var(--muted);line-height:1.6; }
+.header-right { display:flex;flex-direction:column;align-items:flex-end;gap:8px; }
+.tag {
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:8px 14px;font-size:11px;color:var(--muted);text-align:right;line-height:1.6;
+}
+.tag strong { color:#fff;display:block;font-size:13px; }
+.divider {
+  height:1px;background:linear-gradient(90deg, var(--purple) 0%, transparent 60%);
+  margin-bottom:28px;opacity:0.3;
+}
+.kpi-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px; }
+.kpi {
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;position:relative;overflow:hidden;transition:transform .2s, border-color .2s;
+}
+.kpi:hover { transform:translateY(-2px);border-color:rgba(255,255,255,0.12); }
+.kpi-glow { position:absolute;width:80px;height:80px;border-radius:50%;top:-20px;right:-20px;opacity:0.2; }
+.kpi-icon {
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:15px;
+}
+.kpi-label { font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;letter-spacing:.3px; }
+.kpi-val { font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1;letter-spacing:1px;margin-bottom:4px; }
+.kpi-sub { font-size:11px;color:var(--muted2); }
+.section-label {
+  font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.section-label::after { content:'';flex:1;height:1px;background:var(--border); }
+.card {
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;transition:border-color .2s;
+}
+.card:hover { border-color:rgba(255,255,255,0.1); }
+.card-title { font-size:13px;font-weight:600;color:#fff;margin-bottom:3px; }
+.card-desc { font-size:11px;color:var(--muted);margin-bottom:16px; }
+.grid-2 { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px; }
+.grid-3 { display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px; }
+.full { grid-column:1/-1; }
+.mb { margin-bottom:16px; }
+.legend { display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;font-size:11px;color:var(--muted); }
+.legend span { display:flex;align-items:center;gap:5px; }
+.leg-sq { width:8px;height:8px;border-radius:2px;flex-shrink:0; }
+.table-wrap { overflow-x:auto;-webkit-overflow-scrolling:touch; }
+table { width:100%;border-collapse:collapse;font-size:12px;min-width:720px; }
+thead th {
+  background:rgba(123,110,246,0.1);color:var(--purple2);font-size:9px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;padding:10px 12px;text-align:left;
+  border-bottom:1px solid rgba(123,110,246,0.2);white-space:nowrap;
+}
+tbody tr { border-bottom:1px solid var(--border);transition:background .15s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:rgba(255,255,255,0.03); }
+tbody td { padding:9px 12px;color:rgba(255,255,255,0.8);vertical-align:middle; }
+td.name { font-weight:600;color:#fff;white-space:nowrap; }
+td.carrera { font-size:10px;color:var(--purple2);white-space:nowrap;font-weight:500; }
+.num-badge {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;background:rgba(123,110,246,0.15);
+  border-radius:6px;font-size:10px;font-weight:700;color:var(--purple2);
+}
+.stars { color:var(--amber);letter-spacing:1px;font-size:12px;line-height:1; }
+.stars-empty { color:rgba(255,255,255,0.12); }
+.pill { display:inline-block;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:600;white-space:nowrap; }
+.pill-si  { background:rgba(45,212,160,0.15);color:var(--teal);border:1px solid rgba(45,212,160,0.25); }
+.pill-no  { background:rgba(240,106,106,0.15);color:var(--red);border:1px solid rgba(240,106,106,0.25); }
+.pill-tal { background:rgba(245,166,35,0.15);color:var(--amber);border:1px solid rgba(245,166,35,0.25); }
+.fb-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.fb-item {
+  background:var(--bg3);border-radius:var(--radius-sm);padding:14px 16px;
+  border-left:2px solid var(--purple);border-top:1px solid var(--border);
+  border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.fb-item.teal  { border-left-color:var(--teal); }
+.fb-item.amber { border-left-color:var(--amber); }
+.fb-item.blue  { border-left-color:var(--blue); }
+.fb-label { font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px; }
+.fb-val   { font-size:12px;color:rgba(255,255,255,0.7);line-height:1.6; }
+footer { text-align:center;margin-top:40px;font-size:11px;color:rgba(255,255,255,0.15);letter-spacing:.5px; }
+@media(max-width:700px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .fb-grid{grid-template-columns:1fr}
+  .main-title{font-size:36px}
+  .header-right{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="glow-purple"></div>
+<div class="glow-teal"></div>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="logo-pill">
+      <div class="logo-dot">FP</div>
+      UTP CHIMBOTE · GESTIÓN DE LA INNOVACIÓN · 2026
+    </div>
+    <div class="main-title">FROSTY <span>PROTEIN</span></div>
+    <div class="main-title" style="font-size:28px;color:rgba(255,255,255,0.35);margin-top:-4px;margin-bottom:10px">DASHBOARD DE VALIDACIÓN</div>
+    <div class="sub-title">Fase 3: Prototipo y validación &nbsp;·&nbsp; Prueba sensorial con 20 participantes<br>Helado proteico bajo en calorías · Sin azúcar añadida</div>
+  </div>
+  <div class="header-right">
+    <div class="tag"><strong>20 participantes</strong>Estudiantes UTP Chimbote</div>
+    <div class="tag"><strong>6 carreras</strong>Ing. Industrial · Civil · Sistemas · Derecho · Admin · Nutrición</div>
+  </div>
+</div>
+<div class="divider"></div>
+
+<!-- KPIs -->
+<div class="section-label">Indicadores clave</div>
+<div class="kpi-grid" style="margin-bottom:28px">
+  <div class="kpi">
+    <div class="kpi-glow" style="background:var(--purple)"></div>
+    <div class="kpi-icon" style="background:rgba(123,110,246,0.2)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7B6EF6" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </div>
+    <div class="kpi-label">Satisfacción general</div>
+    <div class="kpi-val" style="color:var(--purple)" id="kpiSat">—</div>
+    <div class="kpi-sub">Promedio ponderado</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-glow" style="background:var(--teal)"></div>
+    <div class="kpi-icon" style="background:rgba(45,212,160,0.15)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DD4A0" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="kpi-label">Intención de compra</div>
+    <div class="kpi-val" style="color:var(--teal)" id="kpiCompra">—</div>
+    <div class="kpi-sub" id="kpiCompraSub">de 20 participantes</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-glow" style="background:var(--amber)"></div>
+    <div class="kpi-icon" style="background:rgba(245,166,35,0.15)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+    <div class="kpi-label">Valoración del sabor</div>
+    <div class="kpi-val" style="color:var(--amber)" id="kpiSabor">—</div>
+    <div class="kpi-sub">Positivo o muy positivo</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-glow" style="background:var(--blue)"></div>
+    <div class="kpi-icon" style="background:rgba(91,164,245,0.15)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5BA4F5" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="kpi-label">Recomendarían el producto</div>
+    <div class="kpi-val" style="color:var(--blue)" id="kpiRec">—</div>
+    <div class="kpi-sub" id="kpiRecSub">de los participantes</div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="section-label">Cuestionario aplicado — respuestas individuales</div>
+<div class="card mb">
+  <div class="card-title">Respuestas por participante</div>
+  <div class="card-desc">Escala 1–5 en atributos sensoriales · Intención de compra a S/ 8.50 · UTP Chimbote 2026</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Participante</th><th>Edad</th><th>Carrera — UTP</th>
+          <th>Sabor</th><th>Textura</th><th>Dulzor</th><th>Aroma</th><th>Cremosidad</th>
+          <th>¿Compraría?</th><th>¿Recomendaría?</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="section-label">Análisis sensorial</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Atributos sensoriales — promedio (1–5)</div>
+    <div class="card-desc">Percepción general del panel de 20 participantes</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#7B6EF6"></span>Puntaje obtenido</span>
+      <span><span class="leg-sq" style="background:rgba(255,255,255,0.15)"></span>Máximo posible</span>
+    </div>
+    <div style="position:relative;width:100%;height:240px">
+      <canvas id="radarChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Intención de compra a S/ 8.50</div>
+    <div class="card-desc">Distribución de respuestas de los 20 participantes</div>
+    <div class="legend" id="pieLegend"></div>
+    <div style="position:relative;width:100%;height:240px">
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- BAR CHART -->
+<div class="section-label">Detalle por participante</div>
+<div class="card mb">
+  <div class="card-title">Calificación por atributo — 20 participantes</div>
+  <div class="card-desc">Puntajes individuales (1–5) por criterio evaluado</div>
+  <div class="legend">
+    <span><span class="leg-sq" style="background:#7B6EF6"></span>Sabor</span>
+    <span><span class="leg-sq" style="background:#2DD4A0"></span>Textura</span>
+    <span><span class="leg-sq" style="background:#F5A623"></span>Dulzor</span>
+    <span><span class="leg-sq" style="background:#5BA4F5"></span>Aroma</span>
+    <span><span class="leg-sq" style="background:#F06A6A"></span>Cremosidad</span>
+  </div>
+  <div style="position:relative;width:100%;height:280px">
+    <canvas id="barChart"></canvas>
+  </div>
+</div>
+
+<!-- DONUT ROW -->
+<div class="section-label">Percepción del producto</div>
+<div class="grid-3">
+  <div class="card">
+    <div class="card-title">Valoración del empaque</div>
+    <div class="card-desc">¿Te parece atractivo el diseño?</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#7B6EF6"></span>Muy atractivo 35%</span>
+      <span><span class="leg-sq" style="background:#AFA9EC"></span>Atractivo 40%</span>
+      <span><span class="leg-sq" style="background:rgba(255,255,255,0.2)"></span>Regular 25%</span>
+    </div>
+    <div style="position:relative;width:100%;height:170px">
+      <canvas id="empaqueChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Percepción del precio S/ 8.50</div>
+    <div class="card-desc">¿Te parece justo el precio?</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#2DD4A0"></span>Precio justo 65%</span>
+      <span><span class="leg-sq" style="background:#F5A623"></span>Un poco caro 25%</span>
+      <span><span class="leg-sq" style="background:#F06A6A"></span>Muy caro 10%</span>
+    </div>
+    <div style="position:relative;width:100%;height:170px">
+      <canvas id="precioChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Perfil por carrera</div>
+    <div class="card-desc">Distribución por facultad UTP</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#7B6EF6"></span>Ing. Industrial</span>
+      <span><span class="leg-sq" style="background:#2DD4A0"></span>Nutrición</span>
+      <span><span class="leg-sq" style="background:#F5A623"></span>Otros</span>
+    </div>
+    <div style="position:relative;width:100%;height:170px">
+      <canvas id="carreraChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div class="section-label">Feedback cualitativo</div>
+<div class="card">
+  <div class="fb-grid">
+    <div class="fb-item">
+      <div class="fb-label">Comentario más positivo</div>
+      <div class="fb-val">"El sabor a chocolate es intenso y no se nota que no tiene azúcar. Me sorprendió mucho." — Participante 5 (Nutrición)</div>
+    </div>
+    <div class="fb-item teal">
+      <div class="fb-label">Principal observación negativa</div>
+      <div class="fb-val">"La textura podría ser un poco más suave al sacarlo del congelador directamente." — Participante 13 (Administración)</div>
+    </div>
+    <div class="fb-item amber">
+      <div class="fb-label">Mejora más solicitada</div>
+      <div class="fb-val">Mayor suavidad en textura (7 de 20). Implementada en v3.0 aumentando goma xantana al 12%.</div>
+    </div>
+    <div class="fb-item blue">
+      <div class="fb-label">Sabores sugeridos — siguiente versión</div>
+      <div class="fb-val">Maracuyá (9 participantes) · Vainilla con chips (6) · Fresa natural (5)</div>
+    </div>
+  </div>
+</div>
+
+<footer>FROSTY PROTEIN · Gestión de la Innovación · Universidad Tecnológica del Perú — Sede Chimbote · 2026</footer>
+</div>
+
+<script>
+const data=[
+  // 20 participantes — 6 carreras intercaladas (sin Ing. Ambiental)
+  {n:'Lucía R.',      edad:22, carrera:'Ing. Industrial',   sabor:5,tex:4,dul:4,aro:5,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Carlos M.',     edad:28, carrera:'Ing. Civil',         sabor:5,tex:5,dul:4,aro:4,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Valeria T.',    edad:24, carrera:'Nutrición',          sabor:4,tex:4,dul:5,aro:4,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Diego F.',      edad:31, carrera:'Ing. de Sistemas',   sabor:5,tex:3,dul:4,aro:4,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Andrea P.',     edad:26, carrera:'Nutrición',          sabor:4,tex:4,dul:3,aro:4,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Sebastián G.',  edad:23, carrera:'Derecho',            sabor:5,tex:5,dul:5,aro:5,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Milagros C.',   edad:29, carrera:'Administración',     sabor:4,tex:3,dul:4,aro:4,cre:3, compra:'Tal vez', rec:'Sí'},
+  {n:'Rodrigo V.',    edad:35, carrera:'Ing. Industrial',    sabor:5,tex:5,dul:4,aro:5,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Camila S.',     edad:21, carrera:'Administración',     sabor:3,tex:3,dul:3,aro:3,cre:3, compra:'No',      rec:'No'},
+  {n:'Javier L.',     edad:33, carrera:'Ing. Civil',         sabor:5,tex:4,dul:4,aro:4,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Fernanda O.',   edad:20, carrera:'Nutrición',          sabor:5,tex:4,dul:5,aro:5,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Bruno A.',      edad:27, carrera:'Ing. de Sistemas',   sabor:4,tex:4,dul:4,aro:4,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Daniela E.',    edad:22, carrera:'Derecho',            sabor:4,tex:3,dul:4,aro:4,cre:3, compra:'Tal vez', rec:'Sí'},
+  {n:'Marco P.',      edad:30, carrera:'Ing. Industrial',    sabor:5,tex:5,dul:4,aro:5,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Sofía N.',      edad:25, carrera:'Administración',     sabor:3,tex:3,dul:3,aro:3,cre:4, compra:'No',      rec:'No'},
+  {n:'Ángel R.',      edad:28, carrera:'Ing. Civil',         sabor:5,tex:4,dul:5,aro:4,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Patricia M.',   edad:32, carrera:'Nutrición',          sabor:4,tex:4,dul:4,aro:5,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Luis C.',       edad:24, carrera:'Ing. de Sistemas',   sabor:5,tex:5,dul:4,aro:4,cre:5, compra:'Sí',      rec:'Sí'},
+  {n:'Gabriela H.',   edad:26, carrera:'Derecho',            sabor:4,tex:4,dul:4,aro:4,cre:4, compra:'Sí',      rec:'Sí'},
+  {n:'Ricardo T.',    edad:29, carrera:'Ing. Industrial',    sabor:5,tex:4,dul:5,aro:5,cre:5, compra:'Sí',      rec:'Sí'},
+];
+
+// ── KPIs calculados ──
+const n = data.length;
+const totalPuntos = data.reduce((s,p)=>s+p.sabor+p.tex+p.dul+p.aro+p.cre, 0);
+const promedio5   = totalPuntos / (n * 5);
+const promedio10  = Math.round(promedio5 * 2 * 10) / 10;
+
+const siCompra  = data.filter(p=>p.compra==='Sí').length;
+const pctCompra = Math.round(siCompra / n * 100);
+
+const saborPositivo = data.filter(p=>p.sabor>=4).length;
+const pctSabor      = Math.round(saborPositivo / n * 100);
+
+const siRec  = data.filter(p=>p.rec==='Sí').length;
+const pctRec = Math.round(siRec / n * 100);
+
+document.getElementById('kpiSat').innerHTML    = `${promedio10}<span style="font-size:18px;opacity:.6">/10</span>`;
+document.getElementById('kpiCompra').innerHTML = `${pctCompra}<span style="font-size:18px;opacity:.6">%</span>`;
+document.getElementById('kpiCompraSub').textContent = `${siCompra} de ${n} participantes`;
+document.getElementById('kpiSabor').innerHTML  = `${pctSabor}<span style="font-size:18px;opacity:.6">%</span>`;
+document.getElementById('kpiRec').innerHTML    = `${siRec}<span style="font-size:18px;opacity:.6">/${n}</span>`;
+document.getElementById('kpiRecSub').textContent = `${pctRec}% de los participantes`;
+
+// ── Tabla ──
+const stars = v=>'<span class="stars">'+'★'.repeat(v)+'</span><span class="stars-empty">'+'☆'.repeat(5-v)+'</span>';
+const pill  = v=>v==='Sí'?'<span class="pill pill-si">Sí</span>':v==='No'?'<span class="pill pill-no">No</span>':'<span class="pill pill-tal">Tal vez</span>';
+const tbody = document.getElementById('tableBody');
+data.forEach((p,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><span class="num-badge">${i+1}</span></td><td class="name">${p.n}</td><td style="color:var(--muted)">${p.edad}</td><td class="carrera">${p.carrera}</td><td>${stars(p.sabor)}</td><td>${stars(p.tex)}</td><td>${stars(p.dul)}</td><td>${stars(p.aro)}</td><td>${stars(p.cre)}</td><td>${pill(p.compra)}</td><td>${pill(p.rec)}</td>`;
+  tbody.appendChild(tr);
+});
+
+// ── Promedio por atributo ──
+const avg = key => Math.round(data.reduce((s,p)=>s+p[key],0)/n*10)/10;
+
+const P='#7B6EF6', T='#2DD4A0', A='#F5A623', B='#5BA4F5', C='#F06A6A';
+const gridColor='rgba(255,255,255,0.06)';
+
+// Radar
+new Chart(document.getElementById('radarChart'),{
+  type:'radar',
+  data:{
+    labels:['Sabor','Textura','Dulzor','Aroma','Cremosidad'],
+    datasets:[
+      {label:'Promedio',data:[avg('sabor'),avg('tex'),avg('dul'),avg('aro'),avg('cre')],
+        backgroundColor:'rgba(123,110,246,0.2)',borderColor:P,pointBackgroundColor:P,borderWidth:2,pointRadius:5,pointHoverRadius:7},
+      {label:'Máximo',data:[5,5,5,5,5],
+        backgroundColor:'rgba(255,255,255,0.03)',borderColor:'rgba(255,255,255,0.12)',borderDash:[4,4],borderWidth:1,pointRadius:0}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:10},color:'rgba(255,255,255,0.35)',backdropColor:'transparent'},
+      grid:{color:gridColor},angleLines:{color:gridColor},pointLabels:{font:{size:11,weight:'500'},color:'rgba(255,255,255,0.7)'}}}}
+});
+
+// Pie — calculado desde datos
+const cSi  = data.filter(p=>p.compra==='Sí').length;
+const cTal = data.filter(p=>p.compra==='Tal vez').length;
+const cNo  = data.filter(p=>p.compra==='No').length;
+const pSi  = Math.round(cSi/n*100), pTal=Math.round(cTal/n*100), pNo=Math.round(cNo/n*100);
+document.getElementById('pieLegend').innerHTML=
+  `<span><span class="leg-sq" style="background:#2DD4A0"></span>Sí compraría ${pSi}%</span>
+   <span><span class="leg-sq" style="background:#F5A623"></span>Tal vez ${pTal}%</span>
+   <span><span class="leg-sq" style="background:#F06A6A"></span>No compraría ${pNo}%</span>`;
+
+new Chart(document.getElementById('pieChart'),{
+  type:'doughnut',
+  data:{labels:['Sí compraría','Tal vez','No compraría'],
+    datasets:[{data:[pSi,pTal,pNo],backgroundColor:[T,A,C],borderWidth:0,hoverOffset:6}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed}%`},
+      bodyColor:'#fff',backgroundColor:'rgba(30,27,56,0.95)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1}},cutout:'68%'}
+});
+
+// Bar
+new Chart(document.getElementById('barChart'),{
+  type:'bar',
+  data:{
+    labels:data.map((_,i)=>`P${i+1}`),
+    datasets:[
+      {label:'Sabor',      data:data.map(p=>p.sabor), backgroundColor:P+'BB',borderRadius:4,borderSkipped:false},
+      {label:'Textura',    data:data.map(p=>p.tex),   backgroundColor:T+'BB',borderRadius:4,borderSkipped:false},
+      {label:'Dulzor',     data:data.map(p=>p.dul),   backgroundColor:A+'BB',borderRadius:4,borderSkipped:false},
+      {label:'Aroma',      data:data.map(p=>p.aro),   backgroundColor:B+'BB',borderRadius:4,borderSkipped:false},
+      {label:'Cremosidad', data:data.map(p=>p.cre),   backgroundColor:C+'BB',borderRadius:4,borderSkipped:false},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(30,27,56,0.95)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,bodyColor:'#fff',titleColor:'rgba(255,255,255,0.6)'}},
+    scales:{x:{grid:{color:gridColor},ticks:{font:{size:10},color:'rgba(255,255,255,0.5)'}},
+      y:{min:0,max:5,ticks:{stepSize:1,font:{size:10},color:'rgba(255,255,255,0.35)'},grid:{color:gridColor}}}}
+});
+
+// Donuts estáticos (percepción del empaque y precio — preguntas adicionales)
+// Empaque: 7 muy atractivo (35%), 8 atractivo (40%), 5 regular (25%)
+// Precio:  13 justo (65%), 5 un poco caro (25%), 2 muy caro (10%)
+// Carrera: Industrial=4, Civil=3, Nutrición=4, Sistemas=3, Derecho=3, Administración=3
+const carreraConteo = {};
+data.forEach(p=>{ carreraConteo[p.carrera]=(carreraConteo[p.carrera]||0)+1; });
+
+[
+  ['empaqueChart',[35,40,25],[P,'#AFA9EC','rgba(255,255,255,0.25)'],['Muy atractivo','Atractivo','Regular']],
+  ['precioChart', [65,25,10],[T,A,C],['Precio justo','Un poco caro','Muy caro']],
+  ['carreraChart',
+    [carreraConteo['Ing. Industrial'],carreraConteo['Nutrición'],carreraConteo['Ing. Civil'],carreraConteo['Ing. de Sistemas'],carreraConteo['Derecho'],carreraConteo['Administración']],
+    [P,T,A,B,C,'#D4537E'],
+    ['Ing. Industrial','Nutrición','Ing. Civil','Ing. de Sistemas','Derecho','Administración']
+  ],
+].forEach(([id,d,bg,labels])=>{
+  new Chart(document.getElementById(id),{
+    type:'doughnut',
+    data:{labels,datasets:[{data:d,backgroundColor:bg,borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${id==='carreraChart'?ctx.parsed+' part.':ctx.parsed+'%'}`},
+          backgroundColor:'rgba(30,27,56,0.95)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,bodyColor:'#fff'}},
+      cutout:'65%'}
+  });
+});
+</script>
+</body>
+</html>
